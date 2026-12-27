@@ -3,7 +3,7 @@
 --round:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#0c0d1d;--card:#171931;--ink:#eceefc;--soft:#a5a9ca;--line:#282b4b;--accent:#97a4ff;--on:#0c0d1d}}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:84px}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:84px}
 body{background:var(--bg);color:var(--ink);font:400 18px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.12;letter-spacing:-.022em;text-wrap:balance;font-weight:750}
 :lang(he) :is(h1,h2,h3),h1:lang(he){letter-spacing:-.01em}
@@ -128,7 +128,7 @@ footer{padding-block:32px 48px;font-size:15px;color:var(--soft)}footer p{margin-
 @media (max-width:1040px){.hours h2{margin-bottom:24px}.hours ol{grid-template-columns:1fr;justify-content:stretch;border-top:0;border-inline-start:3px dotted var(--line);gap:0;margin-inline-start:9px}.hours a{padding:12px 24px;min-height:52px;display:flex;gap:18px;align-items:center}.hours a::before{top:calc(50% - 10px);inset-inline-start:-12px}.hours time{font-size:24px;line-height:1;min-width:72px;margin:0}}
 @media (max-width:1040px) and (min-width:861px){.hero .wrap,.scene .wrap{grid-template-columns:minmax(0,1fr) 300px}.scene:nth-of-type(even) .wrap{grid-template-columns:300px minmax(0,1fr)}.scene:nth-of-type(even) .text{padding:0}.pair .phone{width:240px}.watch{width:140px}.covers{grid-template-columns:repeat(3,minmax(0,1fr))}.chap{gap:0 48px}}
 @media (max-width:860px){.hours{padding-block:64px}body{font-size:17px}html{scroll-padding-top:16px}
-.top{position:relative}.top .wrap{gap:0;flex-wrap:wrap;padding-block:10px 8px}.lang{margin-inline-start:auto}.lang summary{font-size:15px;padding:9px 15px}
+.top{position:relative;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}.top .wrap{gap:0;flex-wrap:wrap;padding-block:10px 8px}.lang{margin-inline-start:auto}.lang summary{font-size:15px;padding:9px 15px}
 .top nav{order:3;width:100%;margin:8px 0 0;gap:4px;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between}.top nav a{font-size:16px;padding:9px 14px;text-align:center}.top nav a:first-child{margin-inline-start:-14px}.top nav a:last-child{margin-inline-end:-14px}.top nav a[aria-current]{margin-inline:0}
 .hero::before{display:none}.hero .wrap{grid-template-columns:minmax(0,1fr);gap:40px;padding-block:44px 0}.hero .lead{margin-top:18px}.soon{margin-top:24px}
 .track{height:112px;margin-top:22px}.track path{stroke-width:5}.read b{font-size:42px}.read span{font-size:18px}
@@ -144,3 +144,5 @@ footer{padding-block:32px 48px;font-size:15px;color:var(--soft)}footer p{margin-
 @media (max-width:360px){.covers a{font-size:16px;padding:14px}}
 [dir=rtl] footer p{text-align:right}
 @media (min-width:561px) and (max-width:860px){.top .wrap{flex-wrap:nowrap;gap:12px;padding-block:0}.top nav{order:0;width:auto;margin:0;margin-inline-start:auto;display:flex}.top nav a:first-child,.top nav a:last-child{margin-inline:0}.lang{margin-inline-start:0}}
+@media (prefers-reduced-motion:no-preference){html:has(.hours a:focus,.hours a:active){scroll-behavior:smooth}}
+.guide:has(.covers[hidden]) .chap{scroll-margin-top:300px} /* a chapter opens at the top, with the header */
