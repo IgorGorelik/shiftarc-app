@@ -19,8 +19,8 @@ d.addEventListener('keydown', e => e.key === 'Escape' && $$('.lang[open]').forEa
 // the first screen: the sun is dragged through the day, and the sky and the shift follow
 const hero = $('.hero');
 if (hero) {
-  const T = JSON.parse($('#arc-words').textContent), svg = $('.arc svg'), orb = $('[role=slider]'), rtl = root.dir === 'rtl', big = $('.read b'), say = $('.read span');
-  const X = h => { const x = 40 + h / 24 * 920; return rtl ? 1000 - x : x; }, Y = h => 178 - 128 * Math.cos((h - 13) / 24 * 2 * Math.PI);
+  const T = JSON.parse($('#arc-words').textContent), track = $('.track'), orb = $('[role=slider]'), rtl = root.dir === 'rtl', big = $('.read b'), say = $('.read span');
+  const X = h => { const x = h / 24 * 100; return rtl ? 100 - x : x; }, Y = h => 50 - 42 * Math.cos((h - 13) / 24 * 2 * Math.PI);
   const sky = [[0, '#1d1f5c', '#14163f', '#0d0e2b', 1], [4.8, '#3a3f9c', '#2a2b75', '#1d1f5c', 1], [6.2, '#ffd9a8', '#ffb58e', '#f59a94', 0], [9, '#dcf2ff', '#b4dffb', '#93cdf6', 0], [13, '#c9e9ff', '#9fd4f9', '#84c2f5', 0],
     [17, '#dcefff', '#ffe0b8', '#ffc498', 0], [18.6, '#ffcf9a', '#f9ab98', '#ee8fa4', 0], [19.6, '#5b46b8', '#43399a', '#2c2670', 1], [22, '#2c2b78', '#1d1f5c', '#0d0e2b', 1], [24, '#1d1f5c', '#14163f', '#0d0e2b', 1]];
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
@@ -29,7 +29,7 @@ if (hero) {
   let at = 7;
   const show = h => {
     at = h = Math.max(0, Math.min(23.75, Math.round(h * 4) / 4));
-    orb.setAttribute('transform', `translate(${X(h)} ${Y(h)})`);
+    orb.style.left = X(h) + '%'; orb.style.top = Y(h) + '%';
     const i = Math.max(1, sky.findIndex(s => s[0] >= h)), p = sky[i - 1], q = sky[i], k = (h - p[0]) / (q[0] - p[0] || 1);
     ['--a', '--b', '--c'].forEach((v, n) => { const x = rgb(p[n + 1]), y = rgb(q[n + 1]); hero.style.setProperty(v, `rgb(${x.map((c, j) => Math.round(c + (y[j] - c) * k))})`); });
     const night = p[4] + (q[4] - p[4]) * k > .5;
@@ -42,9 +42,9 @@ if (hero) {
     big.textContent = clock; say.textContent = line;
     orb.setAttribute('aria-valuenow', m); orb.setAttribute('aria-valuetext', `${clock}. ${say.textContent}`);
   };
-  const move = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 1000; show(((rtl ? 1000 - x : x) - 40) / 920 * 24); };
-  svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); move(e); });
-  svg.addEventListener('pointermove', e => svg.hasPointerCapture(e.pointerId) && move(e));
+  const move = e => { const r = track.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; show((rtl ? 1 - x : x) * 24); };
+  track.addEventListener('pointerdown', e => { track.setPointerCapture(e.pointerId); move(e); });
+  track.addEventListener('pointermove', e => track.hasPointerCapture(e.pointerId) && move(e));
   orb.addEventListener('keydown', e => {
     const n = { ArrowRight: rtl ? -.25 : .25, ArrowLeft: rtl ? .25 : -.25, ArrowUp: .25, ArrowDown: -.25, PageUp: 1, PageDown: -1 }[e.key];
     if (n) show(at + n); else if (e.key === 'Home') show(0); else if (e.key === 'End') show(24); else return;
