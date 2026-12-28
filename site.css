@@ -41,6 +41,9 @@ p,li{text-wrap:pretty}a{color:var(--accent)}img{display:block;max-width:100%;hei
 .hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px 48px;padding-block:72px;align-items:center}
 .hero h1{font-size:clamp(38px,5.6vw,70px);line-height:1.04}
 .hero .lead{font-size:clamp(18px,1.7vw,21px);margin-top:24px;max-width:32em}
+.get{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;margin-top:28px}[data-for][hidden]{display:none}.get .soon{margin-top:0;min-height:52px}.how{margin-top:10px;font-size:16px;line-height:1.4}.how a{color:inherit;text-underline-offset:3px}
+.end .get{justify-content:center;margin:0 auto 20px}.end .how{font-size:16px;margin:10px auto 0}.end .pill.quiet{background:rgb(255 255 255/.16);color:#fff}
+#android{margin-top:72px;max-width:42em;scroll-margin-top:90px}#android h2+p{margin-top:16px}.end .soon{font-size:17px;margin:0}#android ol{margin:20px 0;padding-inline-start:1.4em}#android li{margin-block:10px;padding-inline-start:4px}
 .pill{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 26px;border-radius:99px;font-weight:650;font-size:17px;line-height:1.25;text-align:center;text-decoration:none;background:var(--accent);color:var(--on);border:0;cursor:pointer}
 .soon{display:inline-flex;align-items:center;min-height:44px;margin-top:28px;padding:8px 20px;border-radius:99px;font-weight:650;font-size:17px;line-height:1.25;background:color-mix(in srgb,currentColor 13%,transparent)}
 .hero .phone{grid-row:1/3;grid-column:2}
@@ -146,3 +149,5 @@ footer{padding-block:32px 48px;font-size:15px;color:var(--soft)}footer p{margin-
 @media (min-width:561px) and (max-width:860px){.top .wrap{flex-wrap:nowrap;gap:12px;padding-block:0}.top nav{order:0;width:auto;margin:0;margin-inline-start:auto;display:flex}.top nav a:first-child,.top nav a:last-child{margin-inline:0}.lang{margin-inline-start:0}}
 @media (prefers-reduced-motion:no-preference){html:has(.hours a:focus,.hours a:active){scroll-behavior:smooth}}
 .guide:has(.covers[hidden]) .chap{scroll-margin-top:300px} /* a chapter opens at the top, with the header */
+
+#android p+p{margin-top:14px}

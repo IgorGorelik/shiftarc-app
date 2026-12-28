@@ -2,6 +2,10 @@
 const d = document, root = d.documentElement, $ = (s, e = d) => e.querySelector(s), $$ = (s, e = d) => [...e.querySelectorAll(s)];
 root.classList.remove('nojs');
 
+// the app for the reader's device: Apple's store or the Android file; on any other computer both stay
+const ua = navigator.userAgent, mine = /Android/i.test(ua) ? 'android' : /iPhone|iPad|iPod|Macintosh/.test(ua) ? 'apple' : '';
+if (mine) $$('[data-for]').forEach(x => x.hidden = x.dataset.for !== mine);
+
 // the reader's language, offered and not forced
 try {
   const box = $('.suggest'), want = (navigator.languages || [navigator.language]).map(l => l.slice(0, 2).replace('iw', 'he')).find(l => $(`.lang a[lang=${l}]`));
