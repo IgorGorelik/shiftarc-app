@@ -57,26 +57,49 @@ if (hero) {
   const t = new Date(); show(t.getHours() + t.getMinutes() / 60); // the visitor's own hour
 }
 
-// the guide: covers, then one chapter at a time, with a search through all of them
-const guide = $('.guide');
+// the guide: the shelves, then one chapter at a time; the phone's switch; a search through all the chapters
+const guide = $('.g2');
 if (guide) {
-  const chaps = $$('.chap'), covers = $('.covers'), find = $('.find'), none = $('.none'), head = $('.page header');
+  const chaps = $$('.chp'), all = $('#all'), find = $('.find'), none = $('.none'), title = d.title;
   if (new URLSearchParams(location.search).has('app')) root.classList.add('inapp');
+  const phone = v => { root.dataset.dev = v; $$('.dev input').forEach(i => i.checked = i.value === v); };
+  phone(root.dataset.dev || 'iphone');
+  $$('.dev input').forEach(i => i.addEventListener('change', () => {
+    const box = i.closest('.dev'), y = box.getBoundingClientRect().top; // the switch stays under the finger
+    phone(i.value); scrollBy(0, box.getBoundingClientRect().top - y);
+  }));
+  // the address: #chapter, #chapter/part, or an old name kept as an anchor inside its chapter
+  const only = c => { chaps.forEach(x => x === c ? x.removeAttribute('hidden') : x.setAttribute('hidden', 'until-found')); all.hidden = !!c; };
   const open = first => {
-    const c = chaps.find(c => '#' + c.id === location.hash);
-    chaps.forEach(x => { x.toggleAttribute('hidden', x !== c); if (x !== c && c) x.setAttribute('hidden', 'until-found'); else if (x !== c) x.setAttribute('hidden', 'until-found'); });
-    head.hidden = covers.hidden = !!c;
-    if (!first) { scrollTo(0, 0); (c ? $('h2', c) : $('h1')).focus({ preventScroll: true }); }
+    const el = d.getElementById(decodeURIComponent(location.hash.slice(1))), c = el && el.closest('.chp');
+    only(c);
+    d.title = c ? `${$('h1', c).textContent} · Shiftarc` : title;
+    const part = c && el.matches('h2') ? el : null;
+    if (part) part.scrollIntoView(); else if (!first || c) scrollTo(0, 0);
+    if (!first) (part || $('h1', c || all)).focus({ preventScroll: true });
   };
-  $$('.chap h2, .page h1').forEach(h => h.tabIndex = -1);
-  chaps.forEach(c => c.addEventListener('beforematch', () => { history.replaceState(null, '', '#' + c.id); setTimeout(() => open(true)); }));
+  $$('h1, .ch h2[id]', guide).forEach(h => h.tabIndex = -1);
+  chaps.forEach(c => c.addEventListener('beforematch', () => { history.replaceState(null, '', '#' + c.id); setTimeout(() => only(c)); }));
   addEventListener('hashchange', () => open());
-  find.hidden = false; open(true);
-  const norm = s => s.toLowerCase().replaceAll('ё', 'е'), words = chaps.map(c => norm(c.textContent));
-  find.oninput = () => {
+  open(true);
+  const norm = s => s.toLowerCase().replaceAll('ё', 'е'), words = f => Object.fromEntries(chaps.map(c => [c.id, norm(f(c))])),
+    heads = words(c => $$('h1, h2, h3, summary', c).map(h => h.textContent).join(' ')), texts = words(c => $('.ch', c).textContent);
+  find.addEventListener('input', () => {
     const q = norm(find.value).split(/\s+/).filter(Boolean).map(w => w.length > 5 ? w.slice(0, -2) : w.length > 4 ? w.slice(0, -1) : w);
+    // a word in a heading is what the chapter is about; the whole text only when no heading has it
+    const has = (t, id) => q.every(w => t[id].includes(w)), from = chaps.some(c => has(heads, c.id)) ? heads : texts;
     let n = 0;
-    $$('li', covers).forEach((li, i) => { const ok = q.every(w => words[i].includes(w)); li.hidden = !ok; n += ok; });
+    $$('.shelf').forEach(s => {
+      let k = 0;
+      $$('li', s).forEach(li => { const ok = has(from, $('a', li).hash.slice(1)); li.hidden = !ok; k += ok; });
+      s.hidden = !k; n += k;
+    });
     none.hidden = n > 0;
-  };
+  });
+  // what is where: a number on the picture and its words light up together
+  $$('.map').forEach(m => {
+    const p = $$('.glass a', m), l = $$('.pins li', m), on = i => [p, l].forEach(a => a.forEach((x, j) => x.classList.toggle('on', i === j)));
+    [p, l].forEach(a => a.forEach((x, i) => { x.addEventListener('mouseenter', () => on(i)); x.addEventListener('focus', () => on(i)); }));
+    p.forEach((x, i) => x.addEventListener('click', e => { e.preventDefault(); on(i); if (innerWidth < 861) l[i].scrollIntoView({ block: 'center', behavior: 'smooth' }); }));
+  });
 }
