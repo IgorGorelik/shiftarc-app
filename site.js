@@ -5,7 +5,14 @@ root.classList.remove('nojs');
 // the app for the reader's device: Apple's store or the Android file; on any other computer both stay
 const ua = navigator.userAgent, mine = /Android/i.test(ua) ? 'android' : /iPhone|iPad|iPod|Macintosh/.test(ua) ? 'apple' : '';
 if (mine) $$('[data-for]').forEach(x => x.hidden = x.dataset.for !== mine);
-if (mine === 'android') $$('[data-site]').forEach(a => a.href = a.dataset.site); // no App Store there: the other apps open their sites
+
+// the menu behind the button on a narrow screen: a link, a tap outside or Escape closes it
+const burger = $('.burger'), nav = $('#nav');
+const menu = on => { nav.classList.toggle('on', on); burger.setAttribute('aria-expanded', on); };
+burger.onclick = () => menu(!nav.classList.contains('on'));
+nav.addEventListener('click', e => e.target.closest('a') && menu(false));
+d.addEventListener('click', e => $('.top').contains(e.target) || menu(false));
+d.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('on')) { menu(false); burger.focus(); } });
 
 // the reader's language, offered and not forced
 try {
@@ -32,13 +39,20 @@ if (hero) {
   const shifts = [[7, 15, T.morning], [23, 31, T.night]];
   const span = m => { const h = Math.floor(m / 60), n = m % 60; return (h && n ? T.hm : h ? T.hh : T.mm).replace('{h}', h).replace('{m}', n); };
   let at = 7;
+  // the holidays of the reader's language and country (FestiveKit); on an ordinary day nothing at all
+  let fest;
+  const holiday = dark => {
+    if (!fest?.holiday) return;
+    fest.stop(); fest = party(dark); // the lights and the snow of the dark have pictures of their own
+  };
+  const party = dark => Festive.start({ hero, dark, caps: '.get .pill, .get .soon', words: '.say, .read, .ticks, .hint', holiday: new URLSearchParams(location.search).get('holiday') || undefined });
   const show = h => {
     at = h = Math.max(0, Math.min(23.75, Math.round(h * 4) / 4));
     orb.style.left = X(h) + '%'; orb.style.top = Y(h) + '%';
     const i = Math.max(1, sky.findIndex(s => s[0] >= h)), p = sky[i - 1], q = sky[i], k = (h - p[0]) / (q[0] - p[0] || 1);
     ['--a', '--b', '--c'].forEach((v, n) => { const x = rgb(p[n + 1]), y = rgb(q[n + 1]); hero.style.setProperty(v, `rgb(${x.map((c, j) => Math.round(c + (y[j] - c) * k))})`); });
     const night = p[4] + (q[4] - p[4]) * k > .5;
-    hero.classList.toggle('night', night);
+    if (night !== hero.classList.contains('night')) { hero.classList.toggle('night', night); holiday(night); }
     hero.style.setProperty('--stars', night ? 1 : 0); hero.style.setProperty('--hink', night ? '#fff' : h > 8 && h < 16.5 ? '#0b2c66' : '#3f1026');
     const m = h * 60, now = shifts.map(s => [s, h < s[1] - 24 ? m + 1440 : m]).find(([s, t]) => t >= s[0] * 60 && t < s[1] * 60);
     const next = shifts.find(s => s[0] > h);
@@ -56,6 +70,13 @@ if (hero) {
     e.preventDefault();
   });
   const t = new Date(); show(t.getHours() + t.getMinutes() / 60); // the visitor's own hour
+  if (window.Festive) fest = party(hero.classList.contains('night'));
+  if (fest?.holiday) {
+    const b = d.createElement('button'), look = () => { b.setAttribute('aria-checked', fest.on); root.classList.toggle('fest', fest.on); };
+    b.type = 'button'; b.className = 'party'; b.setAttribute('role', 'switch'); b.textContent = fest.label;
+    b.onclick = () => { fest.toggle(); look(); };
+    nav.append(b); look();
+  }
 }
 
 // the guide: the shelves, then one chapter at a time; the phone's switch; a search through all the chapters
@@ -73,6 +94,7 @@ if (guide) {
   const only = c => { chaps.forEach(x => x === c ? x.removeAttribute('hidden') : x.setAttribute('hidden', 'until-found')); all.hidden = !!c; };
   const open = first => {
     const el = d.getElementById(decodeURIComponent(location.hash.slice(1))), c = el && el.closest('.chp');
+    if (el && !guide.contains(el)) { if (first) { only(null); el.scrollIntoView(); } return; } // the other apps below: the open chapter stays
     only(c);
     d.title = c ? `${$('h1', c).textContent} · Shiftarc` : title;
     const part = c && el.matches('h2') ? el : null;
