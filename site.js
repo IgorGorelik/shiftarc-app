@@ -45,7 +45,9 @@ if (hero) {
     if (!fest?.holiday) return;
     fest.stop(); fest = party(dark); // the lights and the snow of the dark have pictures of their own
   };
-  const party = dark => Festive.start({ hero, dark, caps: '.get .pill, .get .soon', words: '.say, .read, .ticks, .hint', holiday: new URLSearchParams(location.search).get('holiday') || undefined });
+  const party = dark => Festive.start({ hero, dark, caps: '.get .pill, .get .soon', words: '.say, .read, .ticks, .hint',
+    page: '.scene > .wrap, .sec > :is(.wrap, .kin), .end > .wrap, footer > .wrap', // over what falls on the rest of the page
+    holiday: new URLSearchParams(location.search).get('holiday') || undefined });
   const show = h => {
     at = h = Math.max(0, Math.min(23.75, Math.round(h * 4) / 4));
     orb.style.left = X(h) + '%'; orb.style.top = Y(h) + '%';
@@ -72,22 +74,9 @@ if (hero) {
   const t = new Date(); show(t.getHours() + t.getMinutes() / 60); // the visitor's own hour
   if (window.Festive) fest = party(hero.classList.contains('night'));
   if (fest?.holiday) {
-    // the kit lives on the first screen alone, so the rest of the page has a layer of its own that stands while the page scrolls:
-    // what falls goes behind the words and the pictures, the answer to a tap comes over them
-    const fall = d.createElement('div'), over = d.createElement('div'), dusk = matchMedia('(prefers-color-scheme: dark)');
-    fall.className = 'fall'; over.className = 'fall over'; $('main').before(fall, over);
-    let rest, from;
-    const lift = () => rest.on && over.append(fall.lastChild);
-    const lay = () => { rest?.stop(); rest = Festive.start({ hero: fall, dark: dusk.matches, garland: false, holiday: fest.holiday }); lift(); };
-    lay(); dusk.addEventListener('change', lay);
-    d.addEventListener('pointerdown', e => { from = e.isPrimary && !e.button && !e.target.closest('.hero, .top') ? e : null; }, { passive: true });
-    d.addEventListener('pointerup', e => {
-      if (from && Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) < 10 && e.timeStamp - from.timeStamp < 500) rest.tap(e.clientX, e.clientY);
-      from = null;
-    }, { passive: true });
     const b = d.createElement('button'), look = () => { b.setAttribute('aria-checked', fest.on); root.classList.toggle('fest', fest.on); };
     b.type = 'button'; b.className = 'party'; b.setAttribute('role', 'switch'); b.textContent = fest.label;
-    b.onclick = () => { fest.toggle(); rest.set(fest.on); lift(); look(); };
+    b.onclick = () => { fest.toggle(); look(); };
     nav.append(b); look();
   }
 }
