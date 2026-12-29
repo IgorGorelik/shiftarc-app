@@ -5,6 +5,7 @@ root.classList.remove('nojs');
 // the app for the reader's device: Apple's store or the Android file; on any other computer both stay
 const ua = navigator.userAgent, mine = /Android/i.test(ua) ? 'android' : /iPhone|iPad|iPod|Macintosh/.test(ua) ? 'apple' : '';
 if (mine) $$('[data-for]').forEach(x => x.hidden = x.dataset.for !== mine);
+if (mine === 'android') $$('[data-site]').forEach(a => a.href = a.dataset.site); // no App Store there: the other apps open their sites
 
 // the reader's language, offered and not forced
 try {
