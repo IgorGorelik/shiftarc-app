@@ -72,9 +72,22 @@ if (hero) {
   const t = new Date(); show(t.getHours() + t.getMinutes() / 60); // the visitor's own hour
   if (window.Festive) fest = party(hero.classList.contains('night'));
   if (fest?.holiday) {
+    // the kit lives on the first screen alone, so the rest of the page has a layer of its own that stands while the page scrolls:
+    // what falls goes behind the words and the pictures, the answer to a tap comes over them
+    const fall = d.createElement('div'), over = d.createElement('div'), dusk = matchMedia('(prefers-color-scheme: dark)');
+    fall.className = 'fall'; over.className = 'fall over'; $('main').before(fall, over);
+    let rest, from;
+    const lift = () => rest.on && over.append(fall.lastChild);
+    const lay = () => { rest?.stop(); rest = Festive.start({ hero: fall, dark: dusk.matches, garland: false, holiday: fest.holiday }); lift(); };
+    lay(); dusk.addEventListener('change', lay);
+    d.addEventListener('pointerdown', e => { from = e.isPrimary && !e.button && !e.target.closest('.hero, .top') ? e : null; }, { passive: true });
+    d.addEventListener('pointerup', e => {
+      if (from && Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) < 10 && e.timeStamp - from.timeStamp < 500) rest.tap(e.clientX, e.clientY);
+      from = null;
+    }, { passive: true });
     const b = d.createElement('button'), look = () => { b.setAttribute('aria-checked', fest.on); root.classList.toggle('fest', fest.on); };
     b.type = 'button'; b.className = 'party'; b.setAttribute('role', 'switch'); b.textContent = fest.label;
-    b.onclick = () => { fest.toggle(); look(); };
+    b.onclick = () => { fest.toggle(); rest.set(fest.on); lift(); look(); };
     nav.append(b); look();
   }
 }

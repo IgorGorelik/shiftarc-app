@@ -152,3 +152,7 @@ footer nav{align-items:center}footer a.apps{padding:9px 18px;border-radius:99px;
 
 /* a holiday on the first screen: room for the lights under the header */
 .fest .hero .wrap{padding-top:92px}@media (max-width:860px){.fest .hero .wrap{padding-top:66px}}
+/* the holiday on the rest of the page: the layer stands over the grounds of the sections and under what is in them */
+.fall{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:0;pointer-events:none}.fall.over{z-index:5}
+.fest main{touch-action:manipulation}.fest .scene{position:static}.fest :is(.scene,.sec,.end,footer)>:is(.wrap,.kin){position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.fall{display:none}}@media print{.fall{display:none}}
